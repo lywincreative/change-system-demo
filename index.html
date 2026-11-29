@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>客變系統展示版</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday product mock-up, shown by a one-person vendor to a small builder
+   IDEA a real LINE mini-app beside a builder's phone console, sharing one dataset
+   PICTURE the working phone itself: role switch, live screens, tab bar
+   COLOUR LINE green #06C755 for the resident side, deep slate #1d2733 for the builder, white surfaces
+   TYPE Noto Sans TC 700 + 400
+   LAYOUT laptop: demo script left, phone frame right; phone: app full width, script below */
+:root{color-scheme:light dark;--bg:light-dark(#e6efe9,#0d1511);--card:light-dark(#ffffff,#18201c);--ink:light-dark(#14201a,#e9efeb);--mut:light-dark(#5d6b63,#9fb0a6);--line:light-dark(#dde5e0,#2a3530);--soft:light-dark(#f3f7f4,#111a15);--g:#06C755;--gd:light-dark(#05863a,#4fe08b);--b:light-dark(#1d2733,#2b3a4b);--warn:light-dark(#b25d00,#ffb45c);--warnbg:light-dark(#fff2e0,#3a2a12);--ok:light-dark(#05863a,#4fe08b);--okbg:light-dark(#e3f7ea,#13311f);--info:light-dark(#2457c5,#8fb0ff);--infobg:light-dark(#e8eefc,#1a2440)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+.wrap{max-width:1040px;margin:0 auto;padding:clamp(20px,4vw,56px) max(4vw,16px);display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:clamp(24px,5vw,64px);align-items:start}
+.intro h1{font-size:clamp(32px,4.4vw,46px);line-height:1.08;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance}
+.intro p{color:var(--mut);margin:0 0 22px;max-width:34em}
+.steps{list-style:none;padding:0;margin:0 0 20px;display:grid;gap:12px}
+.steps li{display:grid;grid-template-columns:32px minmax(0,1fr);gap:12px;align-items:start;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+.steps b{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--g);color:#fff;font-size:15px}
+.note{font-size:13px;color:var(--mut)}
+.phone{background:var(--card);border:10px solid #111;border-radius:40px;overflow:hidden;height:820px;display:flex;flex-direction:column;position:sticky;top:20px}
+.role{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:8px;background:#111}
+.role button{border:0;border-radius:10px;padding:10px 6px;background:#2a2a2a;color:#cfd6d2;font-size:14px;cursor:pointer;min-height:44px}
+.role button.on{background:#fff;color:#111;font-weight:700}
+.bar{display:flex;align-items:center;gap:10px;padding:12px 16px;color:#fff;font-weight:700}
+.bar.r{background:var(--g)}.bar.b{background:var(--b)}
+.bar small{font-weight:400;opacity:.85;font-size:13px;margin-left:auto}
+.scr{flex:1;overflow-y:auto;padding:14px 14px 20px;background:var(--soft)}
+.tabs{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line);background:var(--card)}
+.tabs button{border:0;background:none;padding:10px 4px 12px;font-size:13px;color:var(--mut);cursor:pointer;min-height:56px;display:grid;justify-items:center;gap:2px}
+.tabs button.on{color:var(--gd);font-weight:700}
+.tabs.b button.on{color:var(--info)}
+.tabs svg{width:22px;height:22px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+h2{font-size:20px;margin:0;line-height:1.25}
+h3{font-size:15px;margin:0 0 8px}
+.mut{color:var(--mut);font-size:13px}
+.chip{display:inline-block;padding:3px 10px;border-radius:999px;font-size:13px;font-weight:500;white-space:nowrap}
+.c0{background:var(--soft);color:var(--mut);border:1px solid var(--line)}
+.c1{background:var(--warnbg);color:var(--warn)}
+.c2{background:var(--okbg);color:var(--ok)}
+.c3{background:var(--infobg);color:var(--info)}
+.opt{display:grid;gap:8px}
+.opt button{display:flex;justify-content:space-between;gap:10px;text-align:left;width:100%;border:1.5px solid var(--line);background:var(--card);border-radius:10px;padding:11px 12px;cursor:pointer;font-size:15px;min-height:44px}
+.opt button.on{border-color:var(--g);background:var(--okbg)}
+.opt button:disabled{cursor:default;opacity:.75}
+.price{white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--mut)}
+.on .price{color:var(--gd);font-weight:700}
+.step{display:flex;align-items:center;gap:10px}
+.step button{width:44px;height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);font-size:20px;cursor:pointer}
+.step span{min-width:2ch;text-align:center;font-weight:700;font-size:18px}
+.total{position:sticky;bottom:-20px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.total strong{font-size:24px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.btn{border:0;border-radius:10px;padding:12px 18px;font-weight:700;cursor:pointer;min-height:44px;background:var(--g);color:#fff}
+.btn.b{background:var(--b)}.btn.ghost{background:none;border:1.5px solid var(--line);color:var(--ink);font-weight:500}
+.btn:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--info);outline-offset:2px}
+.banner{border-radius:12px;padding:12px 14px;margin-bottom:12px;font-size:14px;display:flex;gap:10px;align-items:flex-start}
+.banner.ok{background:var(--okbg);color:var(--ok)}.banner.w{background:var(--warnbg);color:var(--warn)}
+.def{display:grid;grid-template-columns:72px minmax(0,1fr);gap:12px}
+.def .ph{width:72px;height:72px;border-radius:10px;overflow:hidden;background:var(--soft);border:1px solid var(--line)}
+.def .ph img,.def .ph svg{width:100%;height:100%;object-fit:cover;display:block}
+.prog{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:8px}
+.prog i{height:6px;border-radius:3px;background:var(--line)}
+.prog i.f{background:var(--g)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:12px}
+.stats div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 6px;text-align:center}
+.stats b{display:block;font-size:24px;line-height:1.1;font-variant-numeric:tabular-nums}
+.stats span{font-size:12px;color:var(--mut)}
+.filt{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.filt button{border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px;font-size:13px;cursor:pointer;min-height:36px}
+.filt button.on{background:var(--b);color:#fff;border-color:var(--b)}
+.unit{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:12px 2px;border-bottom:1px solid var(--line);background:none;border-left:0;border-right:0;border-top:0;width:100%;text-align:left;cursor:pointer}
+.unit:last-child{border-bottom:0}
+.unit .u{font-weight:700}
+.detail{background:var(--soft);border-radius:10px;padding:12px;margin:4px 0 10px;font-size:14px}
+.detail li{margin:2px 0}
+label{display:block;font-size:14px;font-weight:500;margin:10px 0 4px}
+select,input[type=text]{width:100%;min-height:44px;border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--card);font-size:16px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.err{color:light-dark(#b42318,#ff8a80);font-size:13px;margin-top:4px}
+.file{display:flex;align-items:center;gap:10px;border:1.5px dashed var(--line);border-radius:10px;padding:10px;font-size:14px;color:var(--mut)}
+.file img{width:44px;height:44px;object-fit:cover;border-radius:6px}
+.toast{position:absolute;left:50%;transform:translateX(-50%);bottom:76px;background:#111;color:#fff;padding:10px 14px;border-radius:10px;font-size:14px;width:max-content;max-width:90%;opacity:0;transition:opacity .25s;pointer-events:none}
+.toast.show{opacity:1}
+.pwrap{position:relative}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+@media(max-width:820px){.wrap{grid-template-columns:minmax(0,1fr);padding:0}.pwrap{order:-1}.phone{border:0;border-radius:0;height:100svh;position:relative;top:0}.intro{padding:24px 16px 32px}.intro h1{font-size:30px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section class="intro">
+    <h1>客變系統展示版</h1>
+    <p>住戶從 LINE 選客變、看修繕進度，建商用手機管每戶狀態、在現場登記缺失。兩邊共用同一份資料，一邊改了，另一邊馬上看得到。</p>
+    <ol class="steps">
+      <li><b>1</b><div>在<strong>住戶畫面</strong>選地板、廚具等客變項目，看總價即時變化，按「送出客變」。</div></li>
+      <li><b>2</b><div>切到<strong>建商畫面</strong>，A 棟 8F-2 變成「審核中」，點開後按「確認報價」。</div></li>
+      <li><b>3</b><div>在建商的「登記缺失」新增一筆 A 棟 8F-2 的缺失，再切回住戶的「驗屋缺失」，就會看到它。</div></li>
+    </ol>
+    <p class="note">畫面中的建案、住戶與廠商皆為示範資料。上線版本會接 LINE 官方帳號登入與推播通知。</p>
+  </section>
+  <div class="pwrap">
+    <div class="phone" id="app"></div>
+    <div class="toast" id="toast" role="status"></div>
+  </div>
+</div>
+<script>
+{
+const OPT=[
+ {k:'floor',t:'地板',o:[['淺橡木超耐磨木地板（標配）',0],['深胡桃超耐磨木地板',0],['升級海島型木地板',68000]]},
+ {k:'part',t:'書房隔間',o:[['維持三房（標配）',0],['取消隔間，改開放式書房',-12000]]},
+ {k:'kitchen',t:'廚具',o:[['二口爐（標配）',0],['三口爐＋烘碗機',32000]]},
+ {k:'bath',t:'主臥衛浴',o:[['一般馬桶（標配）',0],['加裝免治馬桶座',15000]]}
+];
+const PLUG=1800,MY='A棟 8F-2';
+const UNITS=[['A棟 3F-1','陳小姐','已確認'],['A棟 3F-2','林先生','已確認'],['A棟 5F-1','張先生','審核中'],['A棟 5F-2','黃小姐','未提出'],['A棟 8F-1','李先生','已確認'],[MY,'王先生','未提出'],['B棟 2F-1','吳小姐','已確認'],['B棟 4F-1','劉先生','未提出'],['B棟 4F-2','蔡小姐','審核中'],['B棟 6F-1','鄭先生','已確認'],['B棟 7F-2','許小姐','未提出'],['B棟 9F-1','謝先生','已確認']].map(a=>({u:a[0],n:a[1],s:a[2]}));
+const VEND=['泥作｜佳成工程','油漆｜大順油漆','鋁窗｜宏昌鋁業','水電｜永興水電'];
+const ST=['待修','修繕中','已修復，待複驗'];
+const S={role:'r',tab:{r:'change',b:'units'},sel:{floor:0,part:0,kitchen:0,bath:0},plugs:2,sub:false,conf:false,filter:'全部',open:false,err:'',photo:null,
+ defects:[{u:MY,loc:'主臥',cat:'磁磚空心',v:VEND[0],d:'浴室地磚靠門處敲擊有空心聲',st:1,ph:null},{u:MY,loc:'客廳',cat:'鋁窗刮傷',v:VEND[2],d:'落地窗下框兩道刮痕',st:2,ph:null},{u:'A棟 5F-1',loc:'廚房',cat:'油漆不均',v:VEND[1],d:'抽油煙機上方牆面色差',st:0,ph:null}]};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nt=n=>(n<0?'-':'')+'NT$'+Math.abs(n).toLocaleString('en-US');
+const total=()=>OPT.reduce((a,g)=>a+g.o[S.sel[g.k]][1],0)+S.plugs*PLUG;
+const myStatus=()=>S.conf?'已確認':S.sub?'審核中':'未提出';
+const chip=s=>`<span class="chip ${{'未提出':'c0','審核中':'c1','已確認':'c2','待修':'c1','修繕中':'c3','已修復，待複驗':'c2'}[s]}">${esc(s)}</span>`;
+const ico={
+ doc:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg>',
+ wrench:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14.5 6.5a4 4 0 0 0 5 5L12 19a2.1 2.1 0 0 1-3-3z"/><path d="M14.5 6.5 17 4l3 3-2.5 2.5"/></svg>',
+ grid:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>',
+ cam:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>'};
+const thumb=cat=>{const m={'磁磚空心':'#c9b79c','鋁窗刮傷':'#9fb4c4','油漆不均':'#e6dccb','滲水':'#9cc3d6','水電':'#d6c38f'}[cat]||'#cfd6d2';
+ return `<svg viewBox="0 0 72 72"><rect width="72" height="72" fill="${m}"/><path d="M0 48h72M24 0v72M48 0v72" stroke="#fff" stroke-opacity=".55" stroke-width="2"/><circle cx="40" cy="30" r="11" fill="none" stroke="#d92d20" stroke-width="3"/></svg>`};
+const app=document.getElementById('app'),toastEl=document.getElementById('toast');
+let tt;const toast=m=>{toastEl.textContent=m;toastEl.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>toastEl.classList.remove('show'),2600)};
+
+function rChange(){
+ const st=myStatus(),lock=S.sub;
+ let h='';
+ if(S.conf)h+=`<div class="banner ok">LINE 通知：建商已確認您的客變與報價，將依此施工。</div>`;
+ else if(S.sub)h+=`<div class="banner w">已送出，等待建商確認報價。確認後會用 LINE 通知您。</div>`;
+ h+=`<div class="card"><div class="row"><h2>${MY}</h2>${chip(st)}</div><div class="mut">王先生｜客變截止 2027/1/15｜三房平面</div></div>`;
+ h+=OPT.map(g=>`<div class="card"><h3>${g.t}</h3><div class="opt">${g.o.map((o,i)=>`<button data-a="opt" data-k="${g.k}" data-i="${i}" class="${S.sel[g.k]===i?'on':''}" ${lock?'disabled':''} aria-pressed="${S.sel[g.k]===i}"><span>${o[0]}</span><span class="price">${o[1]===0?'不加價':(o[1]>0?'+':'')+nt(o[1])}</span></button>`).join('')}</div></div>`).join('');
+ h+=`<div class="card"><h3>增加插座</h3><div class="row"><span class="mut">每個 ${nt(PLUG)}，位置於客變圖標示</span><div class="step"><button data-a="plug" data-d="-1" aria-label="減少" ${lock?'disabled':''}>−</button><span>${S.plugs}</span><button data-a="plug" data-d="1" aria-label="增加" ${lock?'disabled':''}>＋</button></div></div></div>`;
+ h+=`<div class="total"><div><div class="mut">客變加減帳合計</div><strong>${nt(total())}</strong></div>${S.conf?'<span class="chip c2">已確認</span>':S.sub?'<button class="btn ghost" data-a="undo">撤回修改</button>':'<button class="btn" data-a="submit">送出客變</button>'}</div>`;
+ return h;
+}
+function rDef(){
+ const mine=S.defects.filter(d=>d.u===MY);
+ let h=`<div class="card"><div class="row"><h2>驗屋缺失</h2><span class="mut">${MY}</span></div><div class="mut">共 ${mine.length} 項，已修復 ${mine.filter(d=>d.st===2).length} 項。修好後請預約複驗。</div></div>`;
+ if(!mine.length)h+=`<div class="card mut">目前沒有缺失紀錄。</div>`;
+ h+=mine.map(d=>`<div class="card def"><div class="ph">${d.ph?`<img src="${d.ph}" alt="缺失照片">`:thumb(d.cat)}</div><div><div class="row"><strong>${esc(d.loc)}｜${esc(d.cat)}</strong>${chip(ST[d.st])}</div><div class="mut">${esc(d.d)}</div><div class="mut">負責廠商：${esc(d.v)}</div><div class="prog">${[0,1,2].map(i=>`<i class="${i<=d.st?'f':''}"></i>`).join('')}</div></div></div>`).join('');
+ h+=`<button class="btn" style="width:100%" data-a="book">預約複驗</button>`;
+ return h;
+}
+function bUnits(){
+ const list=UNITS.map(x=>x.u===MY?{...x,s:myStatus()}:x);
+ const c=s=>list.filter(x=>x.s===s).length;
+ let h=`<div class="stats"><div><b>${list.length}</b><span>總戶數</span></div><div><b>${c('已確認')}</b><span>已確認</span></div><div><b>${c('審核中')}</b><span>審核中</span></div><div><b>${c('未提出')}</b><span>未提出</span></div></div>`;
+ h+=`<div class="filt">${['全部','審核中','未提出','已確認'].map(f=>`<button data-a="filt" data-f="${f}" class="${S.filter===f?'on':''}">${f}</button>`).join('')}</div>`;
+ h+=`<div class="card" style="padding:4px 12px">${list.filter(x=>S.filter==='全部'||x.s===S.filter).map(x=>{
+  const dn=S.defects.filter(d=>d.u===x.u&&d.st<2).length;
+  let r=`<button class="unit" data-a="unit" data-u="${esc(x.u)}"><span class="u">${esc(x.u)}</span>${chip(x.s)}<span class="mut">${esc(x.n)}</span><span class="mut">${dn?`未完成缺失 ${dn}`:''}</span></button>`;
+  if(x.u===MY&&S.open){
+   r+=`<div class="detail"><strong>客變內容</strong><ul style="padding-left:18px;margin:6px 0">${OPT.map(g=>`<li>${g.t}：${g.o[S.sel[g.k]][0]}</li>`).join('')}<li>增加插座 ${S.plugs} 個</li></ul><div class="row"><span>合計 <strong>${nt(total())}</strong></span>${S.conf?'<span class="chip c2">已確認</span>':S.sub?'<button class="btn b" data-a="confirm">確認報價</button>':'<span class="mut">住戶尚未送出</span>'}</div></div>`;
+  }
+  return r}).join('')||'<p class="mut">這個分類目前沒有戶別。</p>'}</div>`;
+ h+=`<p class="mut">點 ${MY} 可看客變內容。</p>`;
+ return h;
+}
+function bDef(){
+ let h=`<div class="card"><h2>現場登記缺失</h2><div class="mut">拍照登記後會通知負責廠商，住戶也能在 LINE 看到進度。</div>
+ <div class="two"><div><label for="fu">戶別</label><select id="fu">${UNITS.map(x=>`<option ${x.u===MY?'selected':''}>${esc(x.u)}</option>`).join('')}</select></div><div><label for="fl">位置</label><select id="fl">${['客廳','主臥','次臥','廚房','衛浴','陽台'].map(o=>`<option>${o}</option>`).join('')}</select></div></div>
+ <div class="two"><div><label for="fc">類別</label><select id="fc">${['磁磚空心','油漆不均','鋁窗刮傷','滲水','水電'].map(o=>`<option>${o}</option>`).join('')}</select></div><div><label for="fv">指派廠商</label><select id="fv">${VEND.map(o=>`<option>${o}</option>`).join('')}</select></div></div>
+ <label for="fd">缺失說明</label><input type="text" id="fd" placeholder="例如：次臥窗邊牆面有水痕">${S.err?`<div class="err">${S.err}</div>`:''}
+ <label for="fp">照片</label><label class="file" for="fp" style="margin:0;font-weight:400;cursor:pointer">${S.photo?`<img src="${S.photo}" alt="">已選擇照片，點此更換`:`${ico.cam.replace('<svg','<svg width="28" height="28"')}拍照或選擇照片`}</label><input type="file" id="fp" accept="image/*" style="position:absolute;width:1px;height:1px;opacity:0">
+ <button class="btn b" style="width:100%;margin-top:14px" data-a="add">登記並通知廠商</button></div>`;
+ h+=`<h3 style="margin:16px 2px 8px">最近登記</h3>`+S.defects.map((d,i)=>`<div class="card def"><div class="ph">${d.ph?`<img src="${d.ph}" alt="缺失照片">`:thumb(d.cat)}</div><div><div class="row"><strong>${esc(d.u)}</strong>${chip(ST[d.st])}</div><div class="mut">${esc(d.loc)}｜${esc(d.cat)}｜${esc(d.v)}</div><div class="mut">${esc(d.d)}</div>${d.st<2?`<button class="btn ghost" style="margin-top:8px;padding:6px 12px;min-height:36px" data-a="adv" data-i="${i}">改為「${ST[d.st+1]}」</button>`:''}</div></div>`).join('');
+ return h;
+}
+function render(){
+ const r=S.role==='r',t=S.tab[S.role];
+ const body=r?(t==='change'?rChange():rDef()):(t==='units'?bUnits():bDef());
+ const tabs=r?[['change','我的客變',ico.doc],['def','驗屋缺失',ico.wrench]]:[['units','每戶進度',ico.grid],['def','登記缺失',ico.cam]];
+ const sc=app.querySelector('.scr'),top=sc?sc.scrollTop:0,same=app.dataset.v===S.role+t;
+ app.innerHTML=`<div class="role"><button data-a="role" data-r="r" class="${r?'on':''}">住戶｜LINE 畫面</button><button data-a="role" data-r="b" class="${r?'':'on'}">建商｜管理畫面</button></div>
+ <div class="bar ${r?'r':'b'}">${r?'青嶼 售服中心':'青嶼建設 管理'}<small>${r?'LINE 官方帳號':'工務・業務'}</small></div>
+ <div class="scr">${body}</div>
+ <nav class="tabs ${r?'':'b'}">${tabs.map(x=>`<button data-a="tab" data-t="${x[0]}" class="${t===x[0]?'on':''}">${x[2]}${x[1]}</button>`).join('')}</nav>`;
+ app.dataset.v=S.role+t;
+ if(same)app.querySelector('.scr').scrollTop=top;
+ const fp=document.getElementById('fp');
+ if(fp)fp.addEventListener('change',e=>{const f=e.target.files[0];if(f){S.photo=URL.createObjectURL(f);keep()}});
+ const fd=document.getElementById('fd');
+ if(fd)fd.addEventListener('input',()=>{if(S.err){S.err='';const e=app.querySelector('.err');if(e)e.remove()}});
+}
+let draft={};
+function keep(){['fu','fl','fc','fv','fd'].forEach(id=>{const el=document.getElementById(id);if(el)draft[id]=el.value});render();['fu','fl','fc','fv','fd'].forEach(id=>{const el=document.getElementById(id);if(el&&draft[id]!==undefined)el.value=draft[id]})}
+app.addEventListener('click',e=>{
+ const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
+ if(a==='role'){S.role=b.dataset.r;S.err='';render();app.querySelector('.scr').scrollTop=0;return}
+ if(a==='tab'){S.tab[S.role]=b.dataset.t;S.err='';render();app.querySelector('.scr').scrollTop=0;return}
+ if(a==='opt'){S.sel[b.dataset.k]=+b.dataset.i;render();return}
+ if(a==='plug'){S.plugs=Math.max(0,Math.min(20,S.plugs+ +b.dataset.d));render();return}
+ if(a==='submit'){S.sub=true;render();toast('已送出，建商會收到通知');return}
+ if(a==='undo'){S.sub=false;render();return}
+ if(a==='filt'){S.filter=b.dataset.f;render();return}
+ if(a==='unit'){if(b.dataset.u===MY){S.open=!S.open;render()}else toast('示範版只開放 '+MY+' 的詳細內容');return}
+ if(a==='confirm'){S.conf=true;render();toast('已確認，系統已用 LINE 通知王先生');return}
+ if(a==='book'){toast('已送出複驗預約，建商會回覆時段');return}
+ if(a==='adv'){const d=S.defects[+b.dataset.i];if(d.st<2)d.st++;render();toast(d.st===2?'已通知住戶可以複驗':'已更新進度，住戶看得到');return}
+ if(a==='add'){
+  const v=id=>document.getElementById(id).value;const d=v('fd').trim();
+  if(!d){draft={};['fu','fl','fc','fv'].forEach(id=>draft[id]=v(id));S.err='請先填寫缺失說明';render();['fu','fl','fc','fv'].forEach(id=>document.getElementById(id).value=draft[id]);document.getElementById('fd').focus();return}
+  S.defects.unshift({u:v('fu'),loc:v('fl'),cat:v('fc'),v:v('fv'),d,st:0,ph:S.photo});S.photo=null;S.err='';draft={};render();
+  toast('已登記，並通知「'+S.defects[0].v.split('｜')[1]+'」');
+ }
+});
+render();
+}
+</script>
+</body>
+</html>
